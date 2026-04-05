@@ -1,0 +1,195 @@
+import java.util.*;
+
+class Customer {
+    int c_id;
+    String name;
+    String phone;
+
+    Customer(int c_id, String name, String phone) {
+        this.c_id = c_id;
+        this.name = name;
+        this.phone = phone;
+    }
+}
+
+class Room {
+    int r_id;
+    String type;
+    double price;
+    boolean available;
+
+    Room(int r_id, String type, double price) {
+        this.r_id = r_id;
+        this.type = type;
+        this.price = price;
+        this.available = true;
+    }
+}
+
+class Booking {
+    int b_id;
+    Customer customer;
+    Room room;
+    int days;
+    double total;
+
+    Booking(int b_id, Customer customer, Room room, int days) {
+        this.b_id = b_id;
+        this.customer = customer;
+        this.room = room;
+        this.days = days;
+        this.total = room.price * days;
+    }
+
+    void viewBooking() {
+        System.out.println("Booking ID: " + b_id);
+        System.out.println("Customer: " + customer.name);
+        System.out.println("Room ID: " + room.r_id);
+        System.out.println("Room Type: " + room.type);
+        System.out.println("Days: " + days);
+        System.out.println("Total: " + total);
+        System.out.println("----------------------");
+    }
+}
+
+class HotelSystem {
+    ArrayList<Customer> customers = new ArrayList<>();
+    ArrayList<Room> rooms = new ArrayList<>();
+    ArrayList<Booking> bookings = new ArrayList<>();
+
+    int customerId = 1;
+    int bookingId = 1;
+
+    Scanner sc = new Scanner(System.in);
+
+    // Add Customer
+    void addCustomer() {
+        System.out.println("Enter name:");
+        String name = sc.nextLine();
+
+        System.out.println("Enter phone:");
+        String phone = sc.nextLine();
+
+        customers.add(new Customer(customerId++, name, phone));
+        System.out.println("Customer added!");
+    }
+
+    // View Customers
+    void viewCustomers() {
+        for (Customer c : customers) {
+            System.out.println(c.c_id + " " + c.name + " " + c.phone);
+        }
+    }
+
+    // Add Room
+    void addRoom() {
+        System.out.println("Enter room type (AC/Non-AC):");
+        String type = sc.nextLine();
+
+        System.out.println("Enter price:");
+        double price = sc.nextDouble();
+        sc.nextLine();
+
+        rooms.add(new Room(rooms.size() + 1, type, price));
+        System.out.println("Room added!");
+    }
+
+    // View Rooms
+    void viewRooms() {
+        for (Room r : rooms) {
+            System.out.println(r.r_id + " " + r.type + " " + r.price + " Available: " + r.available);
+        }
+    }
+
+    // Create Booking
+    void createBooking() {
+        viewCustomers();
+        System.out.println("Enter customer id:");
+        int cid = sc.nextInt();
+
+        Customer selectedCustomer = null;
+        for (Customer c : customers) {
+            if (c.c_id == cid) {
+                selectedCustomer = c;
+                break;
+            }
+        }
+
+        viewRooms();
+        System.out.println("Enter room id:");
+        int rid = sc.nextInt();
+
+        Room selectedRoom = null;
+        for (Room r : rooms) {
+            if (r.r_id == rid && r.available) {
+                selectedRoom = r;
+                break;
+            }
+        }
+
+        if (selectedCustomer == null || selectedRoom == null) {
+            System.out.println("Invalid selection!");
+            return;
+        }
+
+        System.out.println("Enter number of days:");
+        int days = sc.nextInt();
+        sc.nextLine();
+
+        selectedRoom.available = false;
+
+        bookings.add(new Booking(bookingId++, selectedCustomer, selectedRoom, days));
+        System.out.println("Booking successful!");
+    }
+
+    // View Bookings
+    void viewBookings() {
+        for (Booking b : bookings) {
+            b.viewBooking();
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        HotelSystem h = new HotelSystem();
+
+        int choice;
+
+        do {
+            System.out.println("\n1.Add Customer");
+            System.out.println("2.View Customers");
+            System.out.println("3.Add Room");
+            System.out.println("4.View Rooms");
+            System.out.println("5.Book Room");
+            System.out.println("6.View Bookings");
+            System.out.println("7.Exit");
+
+            choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1:
+                    h.addCustomer();
+                    break;
+                case 2:
+                    h.viewCustomers();
+                    break;
+                case 3:
+                    h.addRoom();
+                    break;
+                case 4:
+                    h.viewRooms();
+                    break;
+                case 5:
+                    h.createBooking();
+                    break;
+                case 6:
+                    h.viewBookings();
+                    break;
+            }
+
+        } while (choice != 7);
+    }
+}

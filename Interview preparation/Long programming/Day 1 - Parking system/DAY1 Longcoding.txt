@@ -1,0 +1,123 @@
+import java.util.*;
+
+class ParkingSlot{
+    int vehNo;
+    String cusName;
+    String cusPh;
+    String inTime;
+
+    ParkingSlot(int vehNo, String cusName, String cusPh, String inTime){
+        this.vehNo = vehNo;
+        this.cusName = cusName;
+        this.cusPh = cusPh;
+        this.inTime = inTime;
+    }
+    
+}
+
+
+
+public class Main{
+    public static void main(String[] args){
+        ParkingSlot slot = null;
+        ArrayList<ParkingSlot> list = new ArrayList<>();
+        Scanner scn = new Scanner(System.in);
+        Boolean flag = true;
+        int Tslot = 20;
+        while(flag){
+            System.out.println("1. Availability of parking slots");
+            System.out.println("2. Book a parking slot");
+            System.out.println("3. View vehicle details");
+            System.out.println("4. Remove vehicle from parking slot");
+            System.out.println("5. Exit");
+            int choice = scn.nextInt();
+        switch(choice){
+            case 1:
+                System.out.println("Total parking slots: 20");
+                System.out.println("Parking slots available: "+Tslot);
+                break;
+            case 2:
+                if(Tslot<=20){
+                    System.out.println("Enter vehicle number:");
+                    int vehNo = scn.nextInt();
+                    scn.nextLine();
+                    System.out.println("Enter customer name:");
+                    String cusName = scn.nextLine();
+                    System.out.println("Enter customer phone:");
+                    String cusPh = scn.nextLine();  
+                    System.out.println("Enter in Intime:");
+                    String inTime = scn.nextLine();
+                    slot = new ParkingSlot(vehNo, cusName, cusPh, inTime);
+                    Tslot--;
+                    list.add(slot);
+                    System.out.println("Parking slot booked successfully.");
+                }
+                else{
+                    System.out.println("Parking is filled");
+                }
+                break;
+            case 3:
+                System.out.println("Enter your vehicle number to search:");
+                int myCar = scn.nextInt();
+                Boolean found1 = false;
+                if (list.isEmpty()) {
+                    System.out.println("There is no vehicle in this number");
+                }else {
+                    for(int i=0;i<list.size();i++){
+                        ParkingSlot s = list.get(i);
+                        if(s.vehNo == myCar){
+                            System.out.println("Vehicle Number: " + s.vehNo);
+                            System.out.println("Customer Name: " + s.cusName);
+                            System.out.println("Customer Phone: " + s.cusPh);
+                            System.out.println("In Time: " + s.inTime);
+                            found1 = true;
+                        }
+                        
+                    }
+                    if(!found1){
+                        System.out.println("There is no vehicle in this number");
+                    }
+                }
+                break;
+            case 4:{
+                System.out.println("Enter your vehicle number to remove:");
+                int removeCar = scn.nextInt();
+                Boolean found2 = false;
+                if (list.isEmpty()) {
+                    System.out.println("There is no vehicle in this number");
+                }else {
+                    for(int i=0;i<list.size();i++){
+                        ParkingSlot s = list.get(i);
+                        if(s.vehNo == removeCar){
+                            list.remove(i);
+                            found2 = true;
+                            System.out.println("Vehicle remover successfully");
+                            Tslot++;
+                        }
+                        
+                    }
+                    if(!found2){
+                        System.out.println("There is no vehicle in this number");
+                    }
+                }
+            }
+            case 5:
+
+                System.out.println("Exiting...");
+                break;
+            default:
+                System.out.println("Invalid choice. Please try again.");
+            }
+
+                if (choice == 4) {
+                    break;
+                }
+                System.out.println("Do you want to continue? (yes/no)");
+                scn.nextLine();
+                String continueChoice = scn.nextLine();
+                if (!continueChoice.equalsIgnoreCase("yes")) {
+                    flag = false;
+                }
+        }
+    }
+}

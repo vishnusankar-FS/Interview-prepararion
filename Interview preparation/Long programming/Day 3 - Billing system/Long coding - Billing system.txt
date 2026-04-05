@@ -1,0 +1,238 @@
+import java.util.*;
+
+class Customer{
+    int c_id;
+    String c_name;
+    String c_phno;
+
+    Customer(int c_id,String c_name,String c_phno){
+        this.c_id=c_id;
+        this.c_name=c_name;
+        this.c_phno=c_phno;
+    }
+}
+
+class Product{
+    int p_id;
+    String p_name;
+    double p_price;
+    int available;
+
+    Product(int p_id,String p_name,double p_price,int available){
+        this.p_id=p_id;
+        this.p_name=p_name;
+        this.p_price=p_price;
+        this.available=available;
+    }
+}
+
+class Storage{
+    ArrayList<Customer> cusS = new ArrayList<>();
+    ArrayList<Product> proS = new ArrayList<>();
+
+    public void storeCus(Customer c){
+        cusS.add(c);
+        System.out.println("Customer added successfully!");
+    }
+
+    public void storePro(Product p){
+        boolean found = false;
+
+        for(int i=0; i<proS.size(); i++){
+            if(proS.get(i).p_id==p.p_id){
+                proS.get(i).available += p.available;
+                System.out.println("Product updated successfully");
+                found = true;
+                break;
+            }
+        }
+
+        if(!found){
+            proS.add(p);
+            System.out.println("Product added successfully");
+        }
+    }
+
+    public void viewCus(){
+        for(int i=0;i<cusS.size();i++){
+            Customer c = cusS.get(i);
+            System.out.println(c.c_id+" "+c.c_name+" "+c.c_phno);
+        }
+    }
+
+    public void viewPro(){
+        for(int i=0;i<proS.size();i++){
+            Product p = proS.get(i);
+            System.out.println(p.p_id+" "+p.p_name+" "+p.p_price+" "+p.available);
+        }
+    }
+}
+
+class BillItem {
+    int p_id;
+    int quantity;
+    double price;
+    double total;
+
+    BillItem(int p_id, int quantity, double price){
+        this.p_id = p_id;
+        this.quantity = quantity;
+        this.price = price;
+        this.total = price * quantity;
+    }
+}
+
+class Bill{
+    String cus_name;
+    ArrayList<BillItem> items = new ArrayList<>();
+    double grandTotal = 0;
+
+    Bill(String cus_name){
+        this.cus_name = cus_name;
+    }
+
+    void addItem(BillItem item){
+        items.add(item);
+        grandTotal += item.total;
+    }
+
+    void viewBill(){
+        System.out.println("Customer: " + cus_name);
+
+        for(int i=0; i<items.size(); i++){
+            BillItem b = items.get(i);
+            System.out.println("Product ID: " + b.p_id +
+                               " Qty: " + b.quantity +
+                               " Total: " + b.total);
+        }
+
+        System.out.println("Grand Total: " + grandTotal);
+    }
+}
+
+public class Main
+{
+    static Scanner scn = new Scanner(System.in);
+    static int customerId = 1;
+    static int productId = 1;
+
+    static ArrayList<Bill> bills = new ArrayList<>();
+
+    public static void main(String[] args){
+        Storage storage = new Storage();
+        int choice;
+
+        do{
+            System.out.println("\n1.Add customer");
+            System.out.println("2.View customers");
+            System.out.println("3.Add product");
+            System.out.println("4.View products");
+            System.out.println("5.Create bill");
+            System.out.println("6.View bill details");
+            System.out.println("7.Exit");
+
+            choice = scn.nextInt();
+            scn.nextLine();
+
+            switch(choice){
+                case 1:
+                    storage.storeCus(addCustomer());
+                    break;
+
+                case 2:
+                    storage.viewCus();
+                    break;
+
+                case 3:
+                    storage.storePro(addProduct());
+                    break;
+
+                case 4:
+                    storage.viewPro();
+                    break;
+
+                case 5:
+                    Bill b = createBill(storage);
+                    bills.add(b);
+                    System.out.println("Bill created!");
+                    break;
+
+                case 6:
+                    for(int i=0; i<bills.size(); i++){
+                        bills.get(i).viewBill();
+                        System.out.println("-------------------");
+                    }
+                    break;
+            }
+
+        }while(choice != 7);
+    }
+
+    public static Customer addCustomer(){
+        System.out.println("Enter Customer name: ");
+        String c_name = scn.nextLine();
+
+        System.out.println("Enter Customer PhNo: ");
+        String c_phno = scn.nextLine();
+
+        return new Customer(customerId++,c_name,c_phno);
+    }
+
+    public static Product addProduct(){
+        System.out.println("Enter Product name: ");
+        String p_name = scn.nextLine();
+
+        System.out.println("Enter Product price: ");
+        double p_price = scn.nextDouble();
+
+        System.out.println("Enter number of product");
+        int available = scn.nextInt();
+
+        return new Product(productId++,p_name,p_price,available);
+    }
+
+    public static Bill createBill(Storage storage){
+        System.out.println("Enter customer name:");
+        String name = scn.nextLine();
+
+        Bill bill = new Bill(name);
+
+        while(true){
+            storage.viewPro();
+
+            System.out.println("Enter product id:");
+            int pid = scn.nextInt();
+
+            System.out.println("Enter quantity:");
+            int qty = scn.nextInt();
+
+            Product selected = null;
+
+            for(int i=0; i<storage.proS.size(); i++){
+                if(storage.proS.get(i).p_id == pid){
+                    selected = storage.proS.get(i);
+                    break;
+                }
+            }
+
+            if(selected != null && selected.available >= qty){
+                selected.available -= qty;
+
+                BillItem item = new BillItem(pid, qty, selected.p_price);
+                bill.addItem(item);
+
+                System.out.println("Item added!");
+            } else {
+                System.out.println("Invalid product / insufficient stock");
+            }
+
+            System.out.println("Add more items? (y/n)");
+            scn.nextLine();
+            String ch = scn.nextLine();
+
+            if(ch.equals("n")) break;
+        }
+
+        return bill;
+    }
+}
